@@ -1,61 +1,40 @@
 # app/schemas/post.py
 
-import re
-from pydantic import BaseModel, field_validator
 from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, Field
 
 
 class PostCreate(BaseModel):
-    """Схема для создания поста"""
-
-    title: str
-    content: str
-
-    @field_validator("title")
-    def validate_title(cls, v):
-        if len(v) < 5:
-            raise ValueError("Заголовок должен быть больше 5 символов")
-        if len(v) > 1000:
-            raise ValueError("Заголовок должен быть меньше 1000 символов")
-        if not re.match(r"^[a-zA-Zа-яА-Я0-9\s]+$", v):
-            raise ValueError("Заголовок должен содержать только буквы и цифры")
-        return v
-
-    @field_validator("content")
-    def validate_content(cls, v):
-        if len(v) > 10000:
-            raise ValueError("Контент должен быть меньше 10000 символов")
-        return v
+    title: str = Field(
+        min_length=5,
+        max_length=1000,
+        pattern=r"^[a-zA-Zа-яА-Я0-9\s]+$",
+    )
+    content: str = Field(max_length=10000)
 
 
 class PostResponse(BaseModel):
-    """Схема ответа поста"""
-
-    id: str
+    id: UUID
     title: str
     content: str
-    user_id: str
+    user_id: UUID
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 class CommentCreate(BaseModel):
-    """Схема для создания комментария"""
-
     content: str
 
 
 class CommentResponse(BaseModel):
-    """Схема ответа комментария"""
-
-    id: str
+    id: UUID
     content: str
-    user_id: str
-    post_id: str
+    user_id: UUID
+    post_id: UUID
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
